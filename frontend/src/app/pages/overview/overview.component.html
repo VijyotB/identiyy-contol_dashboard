@@ -1,0 +1,91 @@
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Close cycle · FY2026</div>
+    <h1 class="page-title">Overview</h1>
+    <p class="page-subtitle">
+      Real-time posture across provisioning, segregation-of-duties conflicts, and the tamper-evident audit trail.
+    </p>
+  </div>
+</div>
+
+@if (summary) {
+  <div class="card-grid grid-4" style="margin-bottom: 24px;">
+    <div class="card card-pad stat-card">
+      <div class="stat-label">Active Users</div>
+      <div class="stat-value">{{ summary.totalUsers }}</div>
+      <div class="stat-meta">across {{ summary.totalRoles }} defined roles</div>
+    </div>
+
+    <div class="card card-pad stat-card">
+      <div class="stat-label">Open SoD Conflicts</div>
+      <div class="stat-value">{{ summary.activeConflicts }}</div>
+      <div class="stat-meta">
+        <app-status-pill label="{{ summary.conflictsBySeverity.High }} High" tone="alert"></app-status-pill>
+        &nbsp;
+        <app-status-pill label="{{ summary.conflictsBySeverity.Medium }} Medium" tone="flag"></app-status-pill>
+      </div>
+    </div>
+
+    <div class="card card-pad stat-card">
+      <div class="stat-label">Pending Reviews</div>
+      <div class="stat-value">{{ summary.pendingReviewCount }}</div>
+      <div class="stat-meta">of {{ summary.totalProvisioningRequests }} total requests</div>
+    </div>
+
+    <div class="card card-pad stat-card">
+      <div class="stat-label">Audit Log Integrity</div>
+      <div class="stat-value" [style.color]="summary.auditLogIntegrity.intact ? 'var(--verified)' : 'var(--alert)'">
+        {{ summary.auditLogIntegrity.intact ? 'Intact' : 'Broken' }}
+      </div>
+      <div class="stat-meta">{{ summary.auditLogIntegrity.verifiedEntries }} entries verified via SHA-256 chain</div>
+    </div>
+  </div>
+
+  <div class="card-grid grid-2">
+    <div class="card card-pad">
+      <div class="section-title">Role Distribution</div>
+      <div class="role-bars">
+        @for (r of summary.roleDistribution; track r.roleId) {
+          @if (r.userCount > 0) {
+            <div class="role-bar-row">
+              <div class="role-bar-label">
+                <span>{{ r.roleName }}</span>
+                <app-status-pill
+                  [label]="r.riskLevel"
+                  [tone]="r.riskLevel === 'High' ? 'alert' : r.riskLevel === 'Medium' ? 'flag' : 'neutral'"
+                ></app-status-pill>
+              </div>
+              <div class="role-bar-track">
+                <div class="role-bar-fill" [style.width]="barWidth(r.userCount)"></div>
+              </div>
+              <div class="role-bar-count">{{ r.userCount }}</div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="section-title">Highest-Priority Conflicts</div>
+      @if (topConflicts.length === 0) {
+        <div class="empty-state">No segregation-of-duties conflicts detected.</div>
+      } @else {
+        <div class="conflict-list">
+          @for (c of topConflicts; track c.ruleId + c.userId) {
+            <div class="conflict-item">
+              <div class="conflict-main">
+                <div class="conflict-name">{{ c.userName }}</div>
+                <div class="conflict-desc">
+                  holds <strong>{{ c.role.name }}</strong> + <strong>{{ c.conflictingRole.name }}</strong>
+                </div>
+              </div>
+              <app-status-pill [label]="c.severity" [tone]="severityToTone(c.severity)"></app-status-pill>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="empty-state">Loading dashboard…</div>
+}

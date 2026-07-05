@@ -1,0 +1,129 @@
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Identity directory</div>
+    <h1 class="page-title">Users</h1>
+    <p class="page-subtitle">
+      Every active identity and the roles currently assigned to it. Requesting a new role runs an automatic
+      segregation-of-duties check before it's granted.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  @if (loading) {
+    <div class="empty-state">Loading users…</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Department</th>
+          <th>Roles</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of users; track u.id) {
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="avatar">{{ u.name.charAt(0) }}</div>
+                <div>
+                  <div class="name">{{ u.name }}</div>
+                  <div class="email">{{ u.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ u.department }}<div class="text-muted" style="font-size:11.5px;">{{ u.title }}</div></td>
+            <td>
+              <div class="role-chip-row">
+                @for (r of u.roles; track r.id) {
+                  <span class="role-chip">{{ r.name }}</span>
+                } @empty {
+                  <span class="text-muted">No roles assigned</span>
+                }
+              </div>
+            </td>
+            <td><app-status-pill [label]="u.status" [tone]="userStatusToTone(u.status)"></app-status-pill></td>
+            <td>
+              <button class="btn btn-sm" (click)="openRequestPanel(u)" [disabled]="u.status !== 'Active'">
+                Request Role
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (activeUser) {
+  <div class="drawer-backdrop" (click)="closePanel()"></div>
+  <div class="drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="page-eyebrow">Role request</div>
+        <h2 style="font-size:18px;">{{ activeUser.name }}</h2>
+      </div>
+      <button class="btn btn-sm" (click)="closePanel()">Close</button>
+    </div>
+
+    @if (!submitResult) {
+      <div class="drawer-body">
+        <div class="field">
+          <label>Requested role</label>
+          <select [(ngModel)]="selectedRoleId" (ngModelChange)="onRoleSelected()">
+            <option value="" disabled selected>Select a role…</option>
+            @for (r of availableRolesFor(activeUser); track r.id) {
+              <option [value]="r.id">{{ r.name }} — {{ r.department }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Business justification</label>
+          <textarea rows="3" [(ngModel)]="justification" placeholder="Why does this user need this access?"></textarea>
+        </div>
+
+        @if (checkingConflicts) {
+          <div class="text-muted" style="font-size:12.5px;">Checking segregation-of-duties rules…</div>
+        }
+
+        @if (previewConflicts && previewConflicts.length > 0) {
+          <div class="banner alert">
+            <div>
+              <strong>{{ previewConflicts.length }} SoD conflict(s) detected.</strong>
+              This request will be routed to a reviewer for an override decision instead of auto-granted.
+              <ul style="margin: 8px 0 0; padding-left: 18px;">
+                @for (c of previewConflicts; track c.ruleId) {
+                  <li style="margin-bottom:6px;">
+                    <app-status-pill [label]="c.severity" [tone]="severityToTone(c.severity)"></app-status-pill>
+                    conflicts with <strong>{{ c.conflictingRole.name }}</strong> — {{ c.rationale }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+
+        @if (previewConflicts && previewConflicts.length === 0 && selectedRoleId) {
+          <div class="banner verified">No SoD conflicts. This role will be auto-granted on submission.</div>
+        }
+
+        <button class="btn btn-primary" [disabled]="!selectedRoleId || submitting" (click)="submitRequest()">
+          {{ submitting ? 'Submitting…' : 'Submit Request' }}
+        </button>
+      </div>
+    } @else {
+      <div class="drawer-body">
+        @if (submitResult.status === 'Approved') {
+          <div class="banner verified">Request auto-approved — no SoD conflicts found. Role granted immediately.</div>
+        } @else {
+          <div class="banner alert">Request flagged for reviewer approval due to a detected SoD conflict.</div>
+        }
+        <button class="btn" (click)="closePanel()">Done</button>
+      </div>
+    }
+  </div>
+}

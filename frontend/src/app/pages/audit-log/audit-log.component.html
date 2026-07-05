@@ -1,0 +1,74 @@
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Immutable ledger</div>
+    <h1 class="page-title">Audit Log</h1>
+    <p class="page-subtitle">
+      Every provisioning decision and access change, chained with SHA-256 so any retroactive edit is
+      mathematically detectable — built for rapid internal and external stakeholder audits.
+    </p>
+  </div>
+  <button class="btn btn-primary" (click)="runVerification()" [disabled]="verifying">
+    {{ verifying ? 'Verifying chain…' : 'Re-verify Chain Integrity' }}
+  </button>
+</div>
+
+<div
+  class="verify-banner"
+  [class.verify-ok]="verification?.intact"
+  [class.verify-fail]="verification && !verification.intact"
+  [class.verify-pending]="verifying"
+>
+  @if (verifying) {
+    <div class="verify-spinner"></div>
+    <div>Recomputing every entry's hash from the genesis block forward…</div>
+  } @else if (verification?.intact) {
+    <div class="verify-seal ok">✓</div>
+    <div>
+      <strong>Chain Verified.</strong>
+      All {{ verification?.verifiedEntries }} entries recomputed and matched — no retroactive edits detected.
+    </div>
+  } @else if (verification) {
+    <div class="verify-seal fail">✕</div>
+    <div>
+      <strong>Chain Broken at entry #{{ verification.brokenAtSeq }}.</strong>
+      {{ verification.reason }}
+    </div>
+  }
+</div>
+
+@if (loading) {
+  <div class="empty-state">Loading audit trail…</div>
+} @else {
+  <div class="chain">
+    @for (e of entries; track e.seq; let last = $last) {
+      <div class="chain-row">
+        <div class="chain-rail">
+          <div class="chain-node"></div>
+          @if (!last) {
+            <div class="chain-line"></div>
+          }
+        </div>
+        <div class="chain-card">
+          <div class="chain-card-top">
+            <span class="seq mono">#{{ e.seq }}</span>
+            <span class="action-badge" [class]="'tone-' + actionTone(e.action)">{{ e.action.replaceAll('_', ' ') }}</span>
+            <span class="text-muted" style="margin-left:auto; font-size:12px;">{{ timeAgo(e.timestamp) }}</span>
+          </div>
+          <div class="chain-card-body">
+            <span><strong>{{ e.actor }}</strong> · {{ e.entityType }} <span class="mono">{{ e.entityId }}</span></span>
+          </div>
+          @if (detailsPreview(e.details)) {
+            <div class="chain-card-details text-muted">{{ detailsPreview(e.details) }}</div>
+          }
+          <div class="hash-row">
+            <span class="hash-label">prev</span>
+            <span class="mono hash-value">{{ truncateHash(e.prevHash) }}</span>
+            <span class="hash-arrow">→</span>
+            <span class="hash-label">hash</span>
+            <span class="mono hash-value hash-self">{{ truncateHash(e.hash) }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

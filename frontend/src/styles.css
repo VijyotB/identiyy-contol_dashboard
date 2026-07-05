@@ -1,0 +1,401 @@
+/* ============================================================
+   Design tokens - Enterprise Identity Lifecycle & Internal
+   Controls Dashboard
+
+   Palette:
+     --ink        #1B2A41  ledger-navy: sidebar, headers, primary actions
+     --ink-soft   #2B3E58  lighter navy for hovers/panels-on-navy
+     --paper      #F2F4F6  cool paper background (not the cliche warm cream)
+     --paper-raised #FFFFFF  card surfaces
+     --slate      #33404D  body text on paper
+     --slate-soft #7C8A9B  secondary/muted text
+     --verified   #1E7A6C  intact chain / compliant / approved
+     --flag       #C97A2B  flagged / medium risk / needs review
+     --alert      #B3392E  high severity / broken chain / rejected
+     --line       #DCE1E6  hairline borders on paper
+   ============================================================ */
+
+:root {
+  --ink: #1b2a41;
+  --ink-soft: #2b3e58;
+  --ink-softer: #3d5372;
+  --paper: #f2f4f6;
+  --paper-raised: #ffffff;
+  --slate: #33404d;
+  --slate-soft: #7c8a9b;
+  --verified: #1e7a6c;
+  --verified-bg: #e4f3ef;
+  --flag: #c97a2b;
+  --flag-bg: #fbf0e2;
+  --alert: #b3392e;
+  --alert-bg: #fbe9e7;
+  --line: #dce1e6;
+  --line-soft: #e9ecef;
+
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 2px rgba(27, 42, 65, 0.06), 0 1px 12px rgba(27, 42, 65, 0.05);
+  --shadow-raised: 0 4px 20px rgba(27, 42, 65, 0.10);
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--slate);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: var(--font-body);
+}
+
+::selection {
+  background: var(--verified-bg);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-softer);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7cfd6;
+  border-radius: 10px;
+  border: 2px solid var(--paper);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   Shared dashboard utility classes (used across page components,
+   kept global since Angular component styles are view-encapsulated)
+   ============================================================ */
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.page-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate-soft);
+  margin-bottom: 6px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.page-subtitle {
+  font-size: 13.5px;
+  color: var(--slate-soft);
+  margin-top: 6px;
+  max-width: 60ch;
+}
+
+.card {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.card-pad {
+  padding: 20px 22px;
+}
+
+.card-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+@media (max-width: 1100px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--slate-soft);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.stat-meta {
+  font-size: 12px;
+  color: var(--slate-soft);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table thead th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--slate-soft);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #fafbfc;
+}
+
+.data-table tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--slate);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.text-muted {
+  color: var(--slate-soft);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  color: var(--slate);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover {
+  border-color: var(--ink-softer);
+  color: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--ink-soft);
+  color: #fff;
+}
+
+.btn-verified {
+  background: var(--verified);
+  border-color: var(--verified);
+  color: #fff;
+}
+.btn-verified:hover {
+  background: #17614f;
+  color: #fff;
+}
+
+.btn-alert {
+  background: transparent;
+  border-color: rgba(179,57,46,0.35);
+  color: var(--alert);
+}
+.btn-alert:hover {
+  background: var(--alert-bg);
+  border-color: var(--alert);
+}
+
+.btn-sm {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.field select,
+.field input,
+.field textarea {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--slate);
+}
+
+.field select:focus,
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--ink-softer);
+  box-shadow: 0 0 0 3px rgba(61,83,114,0.12);
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--slate-soft);
+  font-size: 13.5px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  flex: none;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-cell .name {
+  font-weight: 500;
+  color: var(--ink);
+}
+.user-cell .email {
+  font-size: 11.5px;
+  color: var(--slate-soft);
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+.banner.alert { background: var(--alert-bg); color: var(--alert); border: 1px solid rgba(179,57,46,0.25); }
+.banner.verified { background: var(--verified-bg); color: var(--verified); border: 1px solid rgba(30,122,108,0.25); }
+
+.role-chip {
+  background: var(--line-soft);
+  color: var(--slate);
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}

@@ -1,0 +1,121 @@
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Access requests</div>
+    <h1 class="page-title">Provisioning</h1>
+    <p class="page-subtitle">
+      Role requests that trigger a segregation-of-duties conflict are held here for a reviewer decision;
+      clean requests are auto-granted and logged automatically.
+    </p>
+  </div>
+</div>
+
+<div class="tab-row">
+  @for (f of filterOptions; track f) {
+    <button class="tab" [class.tab-active]="filter === f" (click)="filter = f">
+      {{ f }} <span class="tab-count">{{ countFor(f) }}</span>
+    </button>
+  }
+</div>
+
+<div class="card">
+  @if (loading) {
+    <div class="empty-state">Loading requests…</div>
+  } @else if (filtered.length === 0) {
+    <div class="empty-state">No {{ filter.toLowerCase() }} requests.</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Request</th>
+          <th>User</th>
+          <th>Requested Role</th>
+          <th>SoD Check</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of filtered; track r.id) {
+          <tr>
+            <td class="mono">{{ r.id }}</td>
+            <td>{{ r.user?.name }}</td>
+            <td>{{ r.role?.name }}</td>
+            <td>
+              @if (r.conflicts.length === 0) {
+                <app-status-pill label="Clear" tone="verified"></app-status-pill>
+              } @else {
+                <app-status-pill [label]="r.conflicts.length + ' conflict(s)'" tone="alert"></app-status-pill>
+              }
+            </td>
+            <td><app-status-pill [label]="r.status" [tone]="requestStatusToTone(r.status)"></app-status-pill></td>
+            <td class="text-muted">{{ timeAgo(r.requestedAt) }}</td>
+            <td>
+              @if (r.status === 'Flagged') {
+                <button class="btn btn-sm" (click)="startReview(r)">Review</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+@if (reviewingId) {
+  <div class="drawer-backdrop" (click)="cancelReview()"></div>
+  <div class="drawer">
+    @for (r of requests; track r.id) {
+      @if (r.id === reviewingId) {
+        <div class="drawer-header">
+          <div>
+            <div class="page-eyebrow">Reviewing {{ r.id }}</div>
+            <h2 style="font-size:18px;">{{ r.user?.name }} → {{ r.role?.name }}</h2>
+          </div>
+          <button class="btn btn-sm" (click)="cancelReview()">Close</button>
+        </div>
+        <div class="drawer-body">
+          <div class="banner alert">
+            <div>
+              <strong>{{ r.conflicts.length }} conflict(s) detected at submission:</strong>
+              <ul style="margin: 8px 0 0; padding-left: 18px;">
+                @for (c of r.conflicts; track c.ruleId) {
+                  <li style="margin-bottom:8px;">
+                    <app-status-pill [label]="c.severity" [tone]="severityToTone(c.severity)"></app-status-pill>
+                    vs. <strong>{{ c.conflictingRole.name }}</strong> — {{ c.rationale }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Reviewer</label>
+            <input type="text" [(ngModel)]="reviewerName" />
+          </div>
+
+          <div class="field">
+            <label>Override justification (required to approve)</label>
+            <textarea rows="3" [(ngModel)]="overrideJustification" placeholder="Compensating control or business rationale for granting despite the conflict…"></textarea>
+          </div>
+
+          <div class="button-row">
+            <button class="btn btn-verified" [disabled]="!overrideJustification || actionInFlight" (click)="approve(r)">
+              Approve with Override
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label>Or reject with a reason</label>
+            <textarea rows="2" [(ngModel)]="rejectionReason" placeholder="Reason for rejection…"></textarea>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-alert" [disabled]="actionInFlight" (click)="reject(r)">Reject Request</button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+}

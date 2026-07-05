@@ -1,0 +1,39 @@
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Rule catalog</div>
+    <h1 class="page-title">Controls Matrix</h1>
+    <p class="page-subtitle">
+      The configured segregation-of-duties rule set that every provisioning request and existing assignment
+      is automatically checked against.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  @if (loading) {
+    <div class="empty-state">Loading controls matrix…</div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Rule</th>
+          <th>Role A</th>
+          <th>Role B</th>
+          <th>Severity</th>
+          <th>Rationale</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rules; track r.id) {
+          <tr>
+            <td class="mono">{{ r.id }}<div style="font-family:var(--font-body); font-weight:500; color:var(--ink); font-size:13px; margin-top:2px;">{{ r.name }}</div></td>
+            <td><span class="role-chip">{{ r.roleAName }}</span></td>
+            <td><span class="role-chip">{{ r.roleBName }}</span></td>
+            <td><app-status-pill [label]="r.severity" [tone]="severityToTone(r.severity)"></app-status-pill></td>
+            <td class="text-muted" style="max-width: 340px;">{{ r.rationale }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

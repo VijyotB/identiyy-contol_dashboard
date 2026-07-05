@@ -1,0 +1,73 @@
+.role-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.role-bar-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 28px;
+  align-items: center;
+  gap: 12px;
+}
+
+.role-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--slate);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.role-bar-track {
+  height: 8px;
+  background: var(--line-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.role-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ink-softer), var(--ink));
+  border-radius: 999px;
+}
+
+.role-bar-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: right;
+  color: var(--slate-soft);
+}
+
+.conflict-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conflict-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.conflict-item:last-child {
+  border-bottom: none;
+}
+
+.conflict-name {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.conflict-desc {
+  font-size: 12px;
+  color: var(--slate-soft);
+  margin-top: 2px;
+}
